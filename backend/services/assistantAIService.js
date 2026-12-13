@@ -19,15 +19,32 @@ const categorizeStatus = (s) =>
       : s >= 500
         ? "unavailable"
         : "generic";
-export const askAssistantAI = async ({ context, message, history = [], requestId }) => {
+
+export const askAssistantAI = async ({
+  context,
+  message,
+  history = [],
+  requestId,
+  courseId,
+  userId,
+}) => {
   const url = process.env.AI_SERVICE_URL;
   const key = process.env.AI_SERVICE_KEY;
   if (!url || !key) return { ok: false, category: "config", message: MESSAGES.config };
   try {
     const response = await fetch(`${url.replace(/\/+$/, "")}/assistant/chat`, {
       method: "POST",
-      headers: { "Content-Type": "application/json", "x-service-key": key },
-      body: JSON.stringify({ message, history, context }),
+      headers: {
+        "Content-Type": "application/json",
+        "x-service-key": key,
+      },
+      body: JSON.stringify({
+        message,
+        history,
+        context,
+        ...(courseId !== undefined ? { courseId } : {}),
+        ...(userId !== undefined ? { userId } : {}),
+      }),
       signal: AbortSignal.timeout(TIMEOUT_MS),
     });
     if (!response.ok) {
@@ -52,7 +69,15 @@ export const askAssistantAI = async ({ context, message, history = [], requestId
     return { ok: false, category, message: MESSAGES[category] };
   }
 };
-export async function* streamAssistantAI({ context, message, history = [], requestId, signal }) {
+export async function* streamAssistantAI({
+  context,
+  message,
+  history = [],
+  requestId,
+  courseId,
+  userId,
+  signal,
+}) {
   const url = process.env.AI_SERVICE_URL;
   const key = process.env.AI_SERVICE_KEY;
   if (!url || !key) {
@@ -70,11 +95,24 @@ export async function* streamAssistantAI({ context, message, history = [], reque
         Accept: "text/event-stream",
         "x-service-key": key,
       },
-      body: JSON.stringify({ message, history, context }),
+      body: JSON.stringify({
+        message,
+        history,
+        context,
+        ...(courseId !== undefined ? { courseId } : {}),
+        ...(userId !== undefined ? { userId } : {}),
+      }),
       signal: combinedSignal,
     });
     if (response.status === 404 || response.status === 405) {
-      const fallback = await askAssistantAI({ context, message, history, requestId });
+      const fallback = await askAssistantAI({
+        context,
+        message,
+        history,
+        requestId,
+        courseId,
+        userId,
+      });
       if (!fallback.ok) {
         yield {
           type: "error",
