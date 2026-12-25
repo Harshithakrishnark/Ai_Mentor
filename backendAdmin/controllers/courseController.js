@@ -324,7 +324,6 @@ export const getCourseSyllabus = async (req, res) => {
       const plainMod = mod.get({ plain: true });
       if (plainMod.lessons) {
         plainMod.lessons.sort(compareByOrderThenCreatedAtThenId);
-
       }
       return plainMod;
     });
