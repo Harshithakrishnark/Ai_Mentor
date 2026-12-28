@@ -39,11 +39,19 @@ SAFE_LOG_FIELDS = {
     "reused",
     "outcome",
     "course_id",
-
 }
 SAFE_LOG_VALUES = {
     "provider": {"gemini", "groq"},
-    "stage": {"started", "completed", "failed","embed","search","assemble", "generate","ingest",},
+    "stage": {
+        "started",
+        "completed",
+        "failed",
+        "embed",
+        "search",
+        "assemble",
+        "generate",
+        "ingest",
+    },
     "outcome": {"grounded", "no_context", "degraded", "failed"},
     "status": {"queued", "processing", "completed", "failed"},
     "configured": {"true", "false"},
@@ -120,7 +128,6 @@ SAFE_MESSAGES = {
     "RAG stage event",
     "RAG pipeline completed",
     "RAG ingestion completed",
-
 }
 
 
@@ -170,15 +177,11 @@ def log_event(level: str, message: str, **details) -> None:
             ):
                 safe_details[key] = round(float(value), 2)
         elif key == "course_id":
-            if (
-                (isinstance(value, int) and not isinstance(value, bool) and value >= 0)
-                or (
-                    isinstance(value, str)
-                    and re.fullmatch(r"[A-Za-z0-9_-]{1,80}", value)
-                )
+            if (isinstance(value, int) and not isinstance(value, bool) and value >= 0) or (
+                isinstance(value, str) and re.fullmatch(r"[A-Za-z0-9_-]{1,80}", value)
             ):
                 safe_details[key] = value
-        
+
         elif key == "duration":
             if (
                 isinstance(value, (int, float))
@@ -241,6 +244,7 @@ def short_error(error: Exception | str, limit: int = 180) -> str:
             "provider_failed" if "provider" in type(error).__name__.lower() else "processing_error"
         )
     return "processing_error"
+
 
 @contextmanager
 def track_rag_stage(
